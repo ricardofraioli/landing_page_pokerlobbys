@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poker Lobbys — Seleção de Mesas com IA em Tempo Real</title>
+  <meta name="description"
+    content="Identifique mesas lucrativas em 8 plataformas com Fish Score ao vivo. 80+ clubes verificados. Trial grátis de 7 dias sem cartão." />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/favicon.png" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            bricolage: ['Bricolage Grotesque', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace']
+          },
+          animation: {
+            'marquee': 'marquee 35s linear infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Separate External CSS -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+
+<body class="selection:bg-orange-500/30">
+
+  <!-- Background Effects -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div class="stars absolute inset-0"></div>
+    <div class="grid-bg absolute inset-0"></div>
+    <div class="aurora absolute inset-0"></div>
+    <div
+      class="absolute top-0 left-1/2 -translate-x-1/2 w-[860px] h-[500px] rounded-full bg-orange-900/20 blur-[120px]">
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <header class="sticky top-0 z-50 bg-[#050505]/80 backdrop-blur-md border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 md:gap-3 animate-entry group">
+        <div
+          class="relative w-8 h-9 md:w-10 md:h-[45px] flex items-center justify-center rounded-xl border border-orange-500/30 bg-gradient-to-br from-orange-500/20 to-black/40 shadow-[0_0_15px_rgba(249,115,22,0.15)] group-hover:shadow-[0_0_25px_rgba(249,115,22,0.35)] group-hover:border-orange-500/50 transition-all duration-300 p-1">
+          <img src="assets/images/logo.png" alt="Poker Lobbys Logo"
+            class="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(249,115,22,0.3)] group-hover:scale-105 transition-transform duration-300" />
+        </div>
+        <span
+          class="font-bricolage text-lg md:text-xl font-medium tracking-wide text-white group-hover:text-orange-200 transition-colors drop-shadow-md">Poker
+          Lobbys</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav
+        class="hide-mobile flex items-center gap-6 text-xs uppercase tracking-widest text-neutral-400 font-mono animate-entry delay-100">
+        <a href="#produto" class="hover:text-white transition-colors">Dashboard</a>
+        <a href="#recursos" class="hover:text-white transition-colors">Recursos</a>
+        <a href="#planos" class="hover:text-white transition-colors">Planos</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Desktop & Mobile Action Buttons -->
+      <div class="flex items-center gap-2 animate-entry delay-200">
+        <a href="#"
+          class="px-4 py-2 text-sm text-neutral-300 hover:text-white trigger-lead-modal transition-colors hide-mobile">Entrar</a>
+        <a href="#planos" class="btn-primary px-4 py-2.5 text-sm trigger-lead-modal">
+          <span>Começar Grátis</span>
+        </a>
+
+        <!-- Mobile hamburger menu button -->
+        <button id="openMobileMenu"
+          class="md:hidden p-2 text-neutral-400 hover:text-white focus:outline-none transition-colors"
+          aria-label="Abrir menu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer Overlay -->
+  <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop"></div>
+  <div id="mobileDrawer" class="mobile-drawer">
+    <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+      <span class="font-bricolage text-lg text-white flex items-center gap-3">
+        <div
+          class="relative w-8 h-9 flex items-center justify-center rounded-lg border border-orange-500/30 bg-gradient-to-br from-orange-500/20 to-black/40 shadow-[0_0_12px_rgba(249,115,22,0.2)] p-1">
+          <img src="assets/images/logo.png" alt="Poker Lobbys Logo"
+            class="w-full h-full object-contain filter drop-shadow-[0_0_5px_rgba(249,115,22,0.3)]" />
+        </div>
+        <span class="drop-shadow-md">Poker Lobbys</span>
+      </span>
+      <button id="closeMobileMenu" class="text-neutral-400 hover:text-white focus:outline-none transition-colors"
+        aria-label="Fechar menu">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col gap-6 font-mono text-sm uppercase tracking-wider text-neutral-300 mb-8">
+      <a href="#produto" class="hover:text-orange-400 py-1 transition-colors">Dashboard</a>
+      <a href="#recursos" class="hover:text-orange-400 py-1 transition-colors">Recursos</a>
+      <a href="#planos" class="hover:text-orange-400 py-1 transition-colors">Planos</a>
+      <a href="#faq" class="hover:text-orange-400 py-1 transition-colors">FAQ</a>
+    </nav>
+    <div class="flex flex-col gap-3 mt-auto">
+      <a href="#" class="btn-secondary w-full py-3 text-center text-sm text-neutral-300 trigger-lead-modal">Entrar</a>
+    </div>
+  </div>
+
+  <main class="relative z-10">
+
+    <!-- Hero Section -->
+    <!-- Hero Section -->
+    <section class="relative w-full h-[70vh] md:h-[80vh] min-h-[550px] max-h-[800px] flex flex-col items-center justify-center overflow-hidden border-b border-white/10 group/hero">
+      
+      <!-- Premium Background Video (Z-0) -->
+      <div class="absolute inset-0 w-full h-full z-0 pointer-events-none flex items-center justify-center overflow-hidden">
+        
+        <!-- Cinematic Edge Fade (Harmonization) -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,#050505_100%)] z-10 opacity-80"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#050505]/80 via-transparent to-[#050505] z-10"></div>
+        
+        <!-- Video without artificial scale, stretched to fill width without height cropping -->
+        <video autoplay loop muted playsinline class="w-full h-full object-fill opacity-90" id="heroBgVideo">
+          <source src="assets/videos/Poker_analytics_SaaS_commercial.mp4" type="video/mp4">
+        </video>
+        
+        <!-- Subtle glow harmonizing with the orange accents -->
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80vw] max-w-[1000px] h-[300px] bg-orange-600/15 blur-[120px] z-10 rounded-full"></div>
+      </div>
+
+
+
+      <!-- Bottom Left: Primary Action (Z-20) -->
+      <div class="absolute bottom-10 md:bottom-16 left-4 md:left-10 lg:left-12 z-20 animate-entry delay-300">
+        <a href="#produto" class="inline-flex items-center gap-2 px-6 md:px-8 py-3 md:py-3.5 rounded-full border border-orange-500/50 bg-black/50 backdrop-blur-md text-sm text-white font-medium tracking-wide shadow-[0_0_30px_rgba(249,115,22,0.4)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)] hover:bg-orange-500/20 hover:border-orange-400/60 hover:-translate-y-1 transition-all duration-300">
+          Ver o Dashboard
+          <i data-lucide="arrow-down" class="w-4 h-4 text-orange-400 animate-bounce"></i>
+        </a>
+      </div>
+
+      <!-- Bottom Right: Sound Control (Z-20) -->
+      <div class="absolute bottom-10 md:bottom-16 right-4 md:right-10 lg:right-12 z-20 animate-entry delay-500">
+        <button id="toggleSoundBtn" class="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full border border-orange-500/50 bg-black/50 backdrop-blur-md text-white shadow-[0_0_30px_rgba(249,115,22,0.4)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)] hover:bg-orange-500/20 hover:border-orange-400/60 hover:-translate-y-1 transition-all duration-300 group/sound cursor-pointer">
+           <i data-lucide="volume-x" id="iconMuted" class="w-4 h-4 md:w-5 md:h-5 text-white/80 group-hover/sound:text-white transition-colors"></i>
+           <i data-lucide="volume-2" id="iconUnmuted" class="w-4 h-4 md:w-5 md:h-5 text-orange-400 group-hover/sound:text-orange-300 transition-colors hidden"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Presentation Text & Live Dashboard Section (Segunda Dobra) -->
+    <section class="relative py-24 md:py-32 w-full max-w-7xl mx-auto px-4 md:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <!-- Text Column -->
+        <div class="lg:col-span-5 flex flex-col justify-center text-center lg:text-left">
+          <h2 class="font-bricolage text-4xl md:text-5xl lg:text-[64px] leading-[1.08] tracking-tight text-white animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both] drop-shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+            A vantagem no poker começa <br class="hidden lg:block" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-500 drop-shadow-md">antes da primeira mão.</span>
+          </h2>
+          
+          <p class="mt-6 md:mt-8 text-neutral-300 text-lg md:text-xl animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.3s_both] leading-relaxed font-light">
+            Pare de perder EV em mesas erradas. Veja Fish Score, VPIP e oportunidades ao vivo em 8 plataformas e sente apenas quando você já entra com edge.
+          </p>
+        </div>
+
+        <!-- Professional Live Dashboard Simulator Showcase -->
+        <div class="lg:col-span-7 w-full animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.4s_both]">
+          <div class="relative p-[2px] rounded-[32px] bg-gradient-to-b from-yellow-200 via-orange-500 to-transparent shadow-[0_0_50px_rgba(249,115,22,0.3)] group hover:-translate-y-2 transition-transform duration-500">
+            <div class="glass-card rounded-[30px] p-6 md:p-8 bg-[#0a0a0a]">
+              <!-- Header -->
+              <div class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-white/10 pb-5 mb-5 gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="live-dot-green"></span>
+                  <span class="text-sm font-mono uppercase tracking-widest text-neutral-400 font-bold">Radar Ao Vivo</span>
+                </div>
+                <span class="text-xs px-3 py-1.5 rounded-lg bg-orange-500/15 text-orange-300 border border-orange-500/25 font-mono">28 mesas ativas</span>
+              </div>
+              
+              <!-- Rows -->
+              <div class="space-y-3">
+                <!-- Table Item 1 -->
+                <div class="dashboard-table-row p-4 md:p-5 rounded-2xl border border-white/5 bg-white/[0.02] flex items-center justify-between hover:border-orange-500/50 hover:bg-orange-500/10 transition-all cursor-pointer">
+                  <div class="flex flex-col w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs font-mono text-neutral-500 mb-1.5">PPPOKER</span>
+                    <span class="text-sm md:text-base font-semibold text-white">5/10 NLH - VIP 9</span>
+                  </div>
+                  <div class="hidden md:flex flex-col items-center w-1/3 border-x border-white/5">
+                    <span class="text-[10px] font-mono text-neutral-500 mb-1.5">Pote Médio</span>
+                    <span class="text-sm font-semibold text-white">124 BB</span>
+                  </div>
+                  <div class="text-right flex flex-col items-end w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs text-neutral-400 mb-1.5">VPIP: <strong class="text-green-400 font-mono">42%</strong></span>
+                    <span class="text-[10px] md:text-xs px-3 py-1 rounded-md bg-green-500/20 text-green-400 border border-green-500/30 font-bold shadow-[0_0_10px_rgba(34,197,94,0.3)]">Score 87</span>
+                  </div>
+                </div>
+                
+                <!-- Table Item 2 -->
+                <div class="dashboard-table-row p-4 md:p-5 rounded-2xl border border-white/5 bg-white/[0.02] flex items-center justify-between hover:border-orange-500/50 hover:bg-orange-500/10 transition-all cursor-pointer">
+                  <div class="flex flex-col w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs font-mono text-neutral-500 mb-1.5">CLUBGG</span>
+                    <span class="text-sm md:text-base font-semibold text-white">2/5 PLO - Lords</span>
+                  </div>
+                  <div class="hidden md:flex flex-col items-center w-1/3 border-x border-white/5">
+                    <span class="text-[10px] font-mono text-neutral-500 mb-1.5">Pote Médio</span>
+                    <span class="text-sm font-semibold text-white">180 BB</span>
+                  </div>
+                  <div class="text-right flex flex-col items-end w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs text-neutral-400 mb-1.5">VPIP: <strong class="text-green-400 font-mono">38%</strong></span>
+                    <span class="text-[10px] md:text-xs px-3 py-1 rounded-md bg-green-500/20 text-green-400 border border-green-500/30 font-bold shadow-[0_0_10px_rgba(34,197,94,0.3)]">Score 81</span>
+                  </div>
+                </div>
+                
+                <!-- Table Item 3 -->
+                <div class="dashboard-table-row p-4 md:p-5 rounded-2xl border border-white/5 bg-white/[0.02] flex items-center justify-between hover:border-orange-500/50 hover:bg-orange-500/10 transition-all cursor-pointer">
+                  <div class="flex flex-col w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs font-mono text-neutral-500 mb-1.5">POKERBROS</span>
+                    <span class="text-sm md:text-base font-semibold text-white">1/2 NLH - BSB</span>
+                  </div>
+                  <div class="hidden md:flex flex-col items-center w-1/3 border-x border-white/5">
+                    <span class="text-[10px] font-mono text-neutral-500 mb-1.5">Pote Médio</span>
+                    <span class="text-sm font-semibold text-white">85 BB</span>
+                  </div>
+                  <div class="text-right flex flex-col items-end w-1/2 md:w-1/3">
+                    <span class="text-[10px] md:text-xs text-neutral-400 mb-1.5">VPIP: <strong class="text-yellow-400 font-mono">35%</strong></span>
+                    <span class="text-[10px] md:text-xs px-3 py-1 rounded-md bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 font-bold">Score 74</span>
+                  </div>
+                </div>
+              </div>
+              
+              <button class="btn-primary w-full mt-6 py-4 text-sm md:text-base font-medium tracking-wide shadow-[0_0_20px_rgba(249,115,22,0.2)] hover:shadow-[0_0_40px_rgba(249,115,22,0.4)] hover:-translate-y-1 transition-all">
+                Acessar Radar Completo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Platforms Ticker Section (Terceira Dobra) -->
+    <section class="relative border-y border-white/10 py-12 md:py-16 overflow-hidden bg-black/60 backdrop-blur-md">
+      <div class="section-bg">
+        <div class="aurora absolute inset-0 opacity-40"></div>
+      </div>
+      
+      <div class="relative z-10 w-full">
+        <div class="max-w-7xl mx-auto px-4 md:px-6">
+          <p class="text-center text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] text-neutral-500 mb-8 md:mb-12 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+            Inteligência competitiva nas maiores plataformas do mundo
+          </p>
+        </div>
+        
+        <!-- Premium Marquee Container -->
+        <div class="relative flex overflow-hidden group w-full" style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
+          <div class="flex items-center gap-6 md:gap-8 animate-marquee whitespace-nowrap w-max hover:[animation-play-state:paused]">
+            
+            <!-- App Card 1: PPPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/nvRcbo4P0CNuDvsnZYxtTMPTdIL2TtTlI8j70-5P8UcaGbbHTMHA5iNE397fc5ZEOA=s96-rw" alt="PPPoker" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">PPPoker</span>
+            </div>
+
+            <!-- App Card 2: PokerBros -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://pokerbros.net/themes/frontend/default/assets/images/logo.png" alt="PokerBros" class="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">PokerBros</span>
+            </div>
+
+            <!-- App Card 3: ClubGG -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/VhNQm6ZrEt1RQiCvQrgBhoC4QH-7TBGyNpI1CQpBL6Hu17mlB_FTrsW6x3ZJQZ3rjQ=s96-rw" alt="ClubGG" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">ClubGG</span>
+            </div>
+
+            <!-- App Card 4: Suprema -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/WfEy8lGHcWKCD-dmYBcPIL59SDsdZfr0cAPI1HwhLzpt76WGRoL0L71zJjI4y5DA2P4=s96-rw" alt="Suprema" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">Suprema</span>
+            </div>
+
+            <!-- App Card 5: UPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://img.utdstc.com/icon/11c/b9a/11cb9ad1c709cfad70c5bbf657570667195e4d5638d249df96b58b27f0152927" alt="UPoker" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">UPoker</span>
+            </div>
+
+            <!-- App Card 6: AKPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://www.akpoker.com/img/index/ak_logo2.png?v=1.0.3" alt="AKPoker" class="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">AKPoker</span>
+            </div>
+            
+            <!-- DUPLICATE FOR INFINITE LOOP -->
+            <!-- App Card 1: PPPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/nvRcbo4P0CNuDvsnZYxtTMPTdIL2TtTlI8j70-5P8UcaGbbHTMHA5iNE397fc5ZEOA=s96-rw" alt="PPPoker" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">PPPoker</span>
+            </div>
+
+            <!-- App Card 2: PokerBros -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://pokerbros.net/themes/frontend/default/assets/images/logo.png" alt="PokerBros" class="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">PokerBros</span>
+            </div>
+
+            <!-- App Card 3: ClubGG -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/VhNQm6ZrEt1RQiCvQrgBhoC4QH-7TBGyNpI1CQpBL6Hu17mlB_FTrsW6x3ZJQZ3rjQ=s96-rw" alt="ClubGG" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">ClubGG</span>
+            </div>
+
+            <!-- App Card 4: Suprema -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://play-lh.googleusercontent.com/WfEy8lGHcWKCD-dmYBcPIL59SDsdZfr0cAPI1HwhLzpt76WGRoL0L71zJjI4y5DA2P4=s96-rw" alt="Suprema" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">Suprema</span>
+            </div>
+
+            <!-- App Card 5: UPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://img.utdstc.com/icon/11c/b9a/11cb9ad1c709cfad70c5bbf657570667195e4d5638d249df96b58b27f0152927" alt="UPoker" class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-[0_4px_15px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">UPoker</span>
+            </div>
+
+            <!-- App Card 6: AKPoker -->
+            <div class="flex items-center gap-4 py-3 md:py-4 px-4 md:px-6 hover:-translate-y-1 transition-all duration-300 cursor-pointer group/card opacity-80 hover:opacity-100">
+              <img src="https://www.akpoker.com/img/index/ak_logo2.png?v=1.0.3" alt="AKPoker" class="w-10 h-10 md:w-12 md:h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] group-hover/card:scale-110 transition-transform duration-300">
+              <span class="text-white md:text-lg font-semibold tracking-wide group-hover/card:text-orange-400 transition-colors">AKPoker</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Solution & Video Showcase Section -->
+    <section id="produto" class="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
+      <div class="section-bg">
+        <div class="orb w-72 h-72 bg-orange-600/20 left-8 top-14"></div>
+      </div>
+      <h2
+        class="font-bricolage text-3xl md:text-5xl text-white tracking-tight animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+        A maioria dos grinders perde dinheiro antes mesmo de sentar.
+      </h2>
+      <p class="mt-4 text-neutral-300 max-w-3xl animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.2s_both]">
+        A diferença entre uma sessão mediana e uma sessão altamente lucrativa começa na seleção da mesa. Compare o antes
+        e depois de jogar com dados analíticos ao vivo.
+      </p>
+
+      <div class="mt-8 grid md:grid-cols-2 gap-5">
+        <!-- Before Card -->
+        <div class="card p-6 border-white/5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.2s_both]">
+          <h3 class="font-bricolage text-xl text-neutral-400 mb-3">Sem Poker Lobbys</h3>
+          <ul class="space-y-3 text-sm text-neutral-300">
+            <li class="flex gap-2">
+              <i data-lucide="x" class="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0"></i>
+              <span>Abre vários apps e perde de 30 a 40 minutos procurando jogo</span>
+            </li>
+            <li class="flex gap-2">
+              <i data-lucide="x" class="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0"></i>
+              <span>Entra sem contexto e cai em mesas dominadas por regulars fortes</span>
+            </li>
+            <li class="flex gap-2">
+              <i data-lucide="x" class="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0"></i>
+              <span>Depende de intuição em vez de dados consistentes de lucratividade</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- After Card -->
+        <div class="card-gradient p-6 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.3s_both]">
+          <h3 class="font-bricolage text-xl text-orange-300 mb-3">Com Poker Lobbys</h3>
+          <ul class="space-y-3 text-sm text-neutral-200">
+            <li class="flex gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0"></i>
+              <span>Um dashboard único com mesas ranqueadas por oportunidade real</span>
+            </li>
+            <li class="flex gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0"></i>
+              <span>Fish Score e VPIP em tempo real para decidir com edge matemático</span>
+            </li>
+            <li class="flex gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0"></i>
+              <span>Alertas automáticos disparados quando a mesa ideal aparece online</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+
+    </section>
+
+    <!-- Features Section -->
+    <section id="recursos" class="relative py-16 md:py-24 border-y border-white/10">
+      <div class="section-bg">
+        <div class="stars absolute inset-0 opacity-20"></div>
+        <div class="grid-bg absolute inset-0 opacity-30"></div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 md:px-6">
+        <h2
+          class="font-bricolage text-3xl md:text-5xl text-white tracking-tight animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+          Tudo que você precisa para jogar com vantagem real.
+        </h2>
+
+        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.12s_both]">
+            <p class="text-orange-400 font-mono text-xs">01</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">Fish Score com IA</h3>
+            <p class="text-sm text-neutral-300 mt-2">Classifique a mesa por concentração de recreativos com leitura
+              automatizada de VPIP, limp e timing.</p>
+          </article>
+
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.16s_both]">
+            <p class="text-orange-400 font-mono text-xs">02</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">8 plataformas em 1 tela</h3>
+            <p class="text-sm text-neutral-300 mt-2">Enxergue o mercado inteiro sem alternar apps. Menos fricção e mais
+              decisões precisas.</p>
+          </article>
+
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.2s_both]">
+            <p class="text-orange-400 font-mono text-xs">03</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">Alertas inteligentes</h3>
+            <p class="text-sm text-neutral-300 mt-2">Defina stake e score mínimo e receba o sinal quando aparecer o spot
+              certo para entrar.</p>
+          </article>
+
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.24s_both]">
+            <p class="text-orange-400 font-mono text-xs">04</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">80+ clubes verificados</h3>
+            <p class="text-sm text-neutral-300 mt-2">Jogue com segurança em clubes auditados por histórico de pagamento
+              e reputação.</p>
+          </article>
+
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.28s_both]">
+            <p class="text-orange-400 font-mono text-xs">05</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">Filtros avançados</h3>
+            <p class="text-sm text-neutral-300 mt-2">Cruze dados por stake, tipo de jogo e clube para achar mesas
+              compatíveis com seu plano.</p>
+          </article>
+
+          <article class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.32s_both]">
+            <p class="text-orange-400 font-mono text-xs">06</p>
+            <h3 class="font-bricolage text-xl text-white mt-2">Suporte humano 24/7</h3>
+            <p class="text-sm text-neutral-300 mt-2">Fale com especialistas via WhatsApp com tempo de resposta menor que
+              5 minutos.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
+      <div class="section-bg">
+        <div class="orb w-72 h-72 bg-orange-500/25 right-8 top-8"></div>
+      </div>
+      <h2
+        class="font-bricolage text-3xl md:text-5xl text-white tracking-tight animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+        Grinders sérios já usam. Veja os resultados.
+      </h2>
+
+      <div class="mt-6 grid md:grid-cols-3 gap-4">
+        <article
+          class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.12s_both] flex flex-col justify-between">
+          <p class="text-sm text-neutral-300">"Em duas semanas parei de desperdiçar sessão em mesa ruim. Meu processo de
+            table selection ficou totalmente objetivo."</p>
+          <div class="mt-6 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-black font-bold text-sm">
+              RM</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Rafael M.</p>
+              <p class="text-xs text-neutral-500">NLH 5/10 - PokerBros</p>
+            </div>
+          </div>
+        </article>
+
+        <article
+          class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.2s_both] flex flex-col justify-between">
+          <p class="text-sm text-neutral-300">"O maior ganho foi tempo. O dashboard entrega os spots lucrativos ao vivo
+            sem que eu precise abrir app por app."</p>
+          <div class="mt-6 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-black font-bold text-sm">
+              JC</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Juliana C.</p>
+              <p class="text-xs text-neutral-500">PLO 2/5 - ClubGG</p>
+            </div>
+          </div>
+        </article>
+
+        <article
+          class="card p-5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.28s_both] flex flex-col justify-between">
+          <p class="text-sm text-neutral-300">"A confiança aumentou muito. Agora entro nas mesas com contexto matemático
+            real, não baseado em puro achismo."</p>
+          <div class="mt-6 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-black font-bold text-sm">
+              TS</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Thiago S.</p>
+              <p class="text-xs text-neutral-500">Coach de Cash - PPPoker</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="planos" class="relative py-16 md:py-24 border-y border-white/10">
+      <div class="section-bg">
+        <div class="aurora absolute inset-0"></div>
+        <div class="grid-bg absolute inset-0 opacity-25"></div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 md:px-6">
+        <div class="flex flex-col items-center justify-center text-center mb-16 relative z-10">
+          
+          <!-- Premium Badge Moved Here -->
+          <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-orange-500/30 bg-orange-500/10 backdrop-blur-md text-xs text-orange-300 shadow-[0_0_30px_rgba(249,115,22,0.3)] mb-6 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+            <span class="live-dot"></span>
+            <span class="font-mono uppercase tracking-widest font-bold">Inteligência competitiva em tempo real</span>
+          </div>
+
+          <h2 class="font-bricolage text-4xl md:text-5xl lg:text-6xl text-white tracking-tight animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.2s_both] drop-shadow-md">
+            Escolha o plano certo para o seu <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-500 drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]">nível</span>.
+          </h2>
+          
+          <p class="mt-4 md:mt-6 text-neutral-400 text-lg md:text-xl max-w-2xl mx-auto font-light animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.3s_both]">
+            Trial completo no PRO por 7 dias, <span class="text-white font-medium">sem cartão de crédito</span>. Comece a jogar com vantagem hoje mesmo.
+          </p>
+
+          <div class="mt-8 md:mt-10 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.4s_both]">
+            <button id="priceToggle" class="relative overflow-hidden rounded-full p-[1px] bg-gradient-to-r from-orange-500/50 to-white/10 hover:from-orange-500 hover:to-orange-400 transition-colors shadow-[0_0_20px_rgba(249,115,22,0.15)] group">
+              <div class="bg-[#050505] px-6 py-3 rounded-full text-sm text-neutral-300 group-hover:bg-opacity-0 group-hover:text-white transition-all duration-300 font-medium tracking-wide">
+                Mensal / Anual <span class="text-orange-400 group-hover:text-white ml-1 font-bold">50% OFF</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-8 grid lg:grid-cols-3 gap-4">
+          <!-- Free Plan -->
+          <article
+            class="card p-6 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.15s_both] flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-mono text-neutral-500 uppercase">Free</p>
+              <h3 class="font-bricolage text-3xl text-white mt-3">R$0</h3>
+              <p class="text-sm text-neutral-500">limitação de cooldown</p>
+              <ul class="mt-6 space-y-3 text-sm text-neutral-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>20 mesas
+                  por dia</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>1
+                  plataforma</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Suporte
+                  comercial</li>
+              </ul>
+            </div>
+            <button class="btn-secondary mt-8 w-full py-3 text-sm trigger-lead-modal">Começar Grátis</button>
+          </article>
+
+          <!-- Pro Plan (Most Popular) -->
+          <article
+            class="card-gradient p-6 relative animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.22s_both] flex flex-col justify-between">
+            <span
+              class="absolute -top-3 left-6 text-[11px] font-mono uppercase px-2 py-1 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40">
+              Mais popular
+            </span>
+            <div>
+              <p class="text-xs font-mono text-neutral-400 uppercase mt-1">Pro</p>
+              <h3 class="font-bricolage text-3xl text-white mt-3">
+                <span class="price" data-month="R$49" data-year="R$24,50">R$49</span><span
+                  class="text-base text-neutral-500 font-sans">/mês</span>
+              </h3>
+              <p class="text-sm text-orange-300">7 dias grátis sem cartão</p>
+              <ul class="mt-6 space-y-3 text-sm text-neutral-200">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Mesas
+                  ilimitadas</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>5
+                  plataformas simultâneas</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Alertas
+                  inteligentes</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Acesso a
+                  clubes verificados</li>
+              </ul>
+            </div>
+            <button class="btn-primary mt-8 w-full py-3 text-sm trigger-lead-modal">
+              <span>Testar 7 Dias Grátis</span>
+            </button>
+          </article>
+
+          <!-- Premium Plan -->
+          <article
+            class="card p-6 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.29s_both] flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-mono text-neutral-500 uppercase">Premium</p>
+              <h3 class="font-bricolage text-3xl text-white mt-3">
+                <span class="price" data-month="R$97" data-year="R$48,50">R$97</span><span
+                  class="text-base text-neutral-500 font-sans">/mês</span>
+              </h3>
+              <p class="text-sm text-neutral-500 font-sans">para alto volume</p>
+              <ul class="mt-6 space-y-3 text-sm text-neutral-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Tudo do
+                  plano PRO</li>
+                <li class="flex items-center gap-2"><i data-lucide="check"
+                    class="w-4 h-4 text-orange-400"></i>Prioridade total no suporte 24/7</li>
+                <li class="flex items-center gap-2"><i data-lucide="check"
+                    class="w-4 h-4 text-orange-400"></i>Relatórios analíticos semanais</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-orange-400"></i>Deals VIP
+                  com clubes parceiros</li>
+              </ul>
+            </div>
+            <button class="btn-secondary mt-8 w-full py-3 text-sm trigger-lead-modal">Assinar Premium</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
+      <div class="section-bg">
+        <div class="stars absolute inset-0 opacity-10"></div>
+      </div>
+      <h2
+        class="font-bricolage text-3xl md:text-5xl text-white tracking-tight animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+        Perguntas frequentes sobre a Poker Lobbys.
+      </h2>
+
+      <div class="mt-8 space-y-3">
+        <details
+          class="faq-item card p-4 border-white/5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.12s_both]"
+          open>
+          <summary class="flex items-center justify-between cursor-pointer list-none font-medium text-white">
+            O que é a Poker Lobbys e para quem é indicada?
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-neutral-400 transition-transform"></i>
+          </summary>
+          <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+            É uma plataforma de inteligência competitiva em tempo real (SaaS) desenvolvida para jogadores de cash game
+            que buscam escolher as mesas mais lucrativas (com maior número de recreativos) de forma científica e rápida,
+            em vez de depender de intuição ou perder tempo abrindo múltiplos aplicativos.
+          </p>
+        </details>
+
+        <details
+          class="faq-item card p-4 border-white/5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.18s_both]">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-medium text-white">
+            Preciso de cartão de crédito para testar?
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-neutral-400 transition-transform"></i>
+          </summary>
+          <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+            Não. Nosso período de testes de 7 dias no plano PRO é totalmente livre de risco. Você só precisa realizar o
+            seu cadastro rápido para começar a analisar mesas — sem requerer dados de faturamento.
+          </p>
+        </details>
+
+        <details
+          class="faq-item card p-4 border-white/5 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.24s_both]">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-medium text-white">
+            Os dados são realmente em tempo real?
+            <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-neutral-400 transition-transform"></i>
+          </summary>
+          <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+            Sim. O dashboard da Poker Lobbys monitora e coleta métricas de mesas constantemente, o que garante que o
+            Fish Score, a quantidade de jogadores e os dados de VPIP representem exatamente a situação do momento atual.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="relative max-w-7xl mx-auto px-4 md:px-6 pb-16 md:pb-24">
+      <div class="section-bg">
+        <div class="aurora absolute inset-0 opacity-70"></div>
+      </div>
+      <div class="glass-card rounded-2xl p-7 md:p-10 animate-on-scroll [animation:fadeInUpBlur_.8s_ease-out_.1s_both]">
+        <h2 class="font-bricolage text-3xl md:text-5xl text-white leading-tight">
+          Pare de entrar em mesas no escuro. Comece a jogar com informação.
+        </h2>
+        <p class="mt-4 text-neutral-300 max-w-2xl">
+          Cada sessão jogada sem dados analíticos representa um edge financeiro desperdiçado. Em menos de 2 minutos você
+          inicia o seu trial completo e começa a escolher seus spots com critério estritamente profissional.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#planos" class="btn-primary px-6 py-3 text-sm trigger-lead-modal">
+            <span>Começar Agora — 7 Dias Grátis</span>
+          </a>
+          <a href="#" class="btn-secondary px-6 py-3 text-sm text-neutral-300 trigger-lead-modal">
+            Falar com Especialista
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="relative z-10 border-t border-white/10 py-12 bg-[#050505]/95">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div>
+        <p class="font-bricolage text-xl text-white">Poker Lobbys</p>
+        <p class="text-sm text-neutral-500 mt-2">A vantagem começa antes da primeira mão.</p>
+      </div>
+      <div>
+        <p class="text-xs font-mono uppercase text-neutral-500">Produto</p>
+        <ul class="mt-3 space-y-2 text-sm text-neutral-400">
+          <li><a href="#produto" class="hover:text-white transition-colors">Dashboard</a></li>
+          <li><a href="#recursos" class="hover:text-white transition-colors">Recursos</a></li>
+          <li><a href="#planos" class="hover:text-white transition-colors">Planos</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-xs font-mono uppercase text-neutral-500">Suporte</p>
+        <ul class="mt-3 space-y-2 text-sm text-neutral-400">
+          <li><a href="#" class="hover:text-white transition-colors trigger-lead-modal">WhatsApp</a></li>
+          <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          <li><a href="#" class="hover:text-white transition-colors trigger-lead-modal">Contato</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-xs font-mono uppercase text-neutral-500">Legal</p>
+        <ul class="mt-3 space-y-2 text-sm text-neutral-400">
+          <li><a href="#" class="hover:text-white transition-colors">Termos</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Privacidade</a></li>
+          <li><a href="#" class="hover:text-white transition-colors">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lead Modal Backdrop -->
+  <div id="leadModalBackdrop" class="lead-modal-backdrop">
+    <div class="lead-modal-content">
+      <button id="closeLeadModal"
+        class="absolute top-4 right-4 text-neutral-400 hover:text-white transition-colors focus:outline-none"
+        aria-label="Fechar modal">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+      <div class="text-center mb-6">
+        <div
+          class="w-12 h-12 rounded-xl border border-orange-500/30 bg-orange-500/10 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="sparkles" class="w-6 h-6 text-orange-400"></i>
+        </div>
+        <h3 class="font-bricolage text-2xl text-white">Inicie seu Teste Grátis</h3>
+        <p class="text-sm text-neutral-400 mt-1">Preencha os dados e comece a lucrar em 2 minutos</p>
+      </div>
+
+      <form id="leadForm" class="space-y-4">
+        <div>
+          <label for="leadName" class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1">Nome
+            Completo</label>
+          <input type="text" id="leadName" required placeholder="Ex: Rafael Silva"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500/50 transition-colors text-sm">
+        </div>
+        <div>
+          <label for="leadEmail" class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1">Seu
+            E-mail Principal</label>
+          <input type="email" id="leadEmail" required placeholder="Ex: rafael@gmail.com"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500/50 transition-colors text-sm">
+        </div>
+        <div>
+          <label for="leadPhone" class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1">WhatsApp
+            / Celular</label>
+          <input type="tel" id="leadPhone" required placeholder="Ex: (11) 99999-9999"
+            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500/50 transition-colors text-sm">
+        </div>
+        <div>
+          <label for="leadPlatform"
+            class="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1">Plataforma Principal</label>
+          <select id="leadPlatform"
+            class="w-full bg-[#0a0a0a] border border-white/10 rounded-xl px-4 py-3 text-neutral-300 focus:outline-none focus:border-orange-500/50 transition-colors text-sm">
+            <option value="PPPoker">PPPoker</option>
+            <option value="PokerBros">PokerBros</option>
+            <option value="ClubGG">ClubGG</option>
+            <option value="Suprema Poker">Suprema Poker</option>
+            <option value="Outros">Outras / Multi-plataforma</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary w-full py-3.5 text-sm mt-2">
+          <span>Ativar Meus 7 Dias Grátis</span>
+        </button>
+        <p class="text-[11px] text-center text-neutral-500 mt-2">Nenhum cartão de crédito necessário. Cancele quando
+          quiser.</p>
+      </form>
+
+      <!-- Success State Message -->
+      <div id="leadSuccessMsg" class="hidden text-center py-8 space-y-4">
+        <div
+          class="w-16 h-16 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-8 h-8 text-green-400"></i>
+        </div>
+        <h4 class="font-bricolage text-2xl text-white font-semibold">Cadastro Realizado!</h4>
+        <p class="text-sm text-neutral-300 max-w-sm mx-auto leading-relaxed">Sua conta trial de testes foi criada.
+          Estamos abrindo o suporte exclusivo do WhatsApp para enviar o seu token e chaves de ativação...</p>
+        <div class="inline-block animate-pulse text-xs text-orange-400 font-mono">Redirecionando em instantes...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Interaction Scripts Link -->
+  <script src="assets/js/main.js" defer></script>
+  <!-- Video Hero Sound Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const video = document.getElementById('heroBgVideo');
+      const soundBtn = document.getElementById('toggleSoundBtn');
+      const iconMuted = document.getElementById('iconMuted');
+      const iconUnmuted = document.getElementById('iconUnmuted');
+      
+      if(soundBtn && video && iconMuted && iconUnmuted) {
+        soundBtn.addEventListener('click', () => {
+          video.muted = !video.muted;
+          if(video.muted) {
+            iconMuted.classList.remove('hidden');
+            iconUnmuted.classList.add('hidden');
+          } else {
+            iconMuted.classList.add('hidden');
+            iconUnmuted.classList.remove('hidden');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
